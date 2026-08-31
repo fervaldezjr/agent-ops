@@ -1,0 +1,17 @@
+{
+  "$comment": "Read-only by default, enforced by the harness rather than by good intentions. Scripts in allow[] cannot mutate state by construction. Anything that can mutate state goes in ask[] and stops for a human every single time.",
+  "permissions": {
+    "allow": [
+      "Bash(scripts/psql-ro.sh:*)",
+      "Bash(./scripts/psql-ro.sh:*)",
+      "Bash(scripts/logs-query.sh:*)",
+      "Bash(./scripts/logs-query.sh:*)",
+      "Bash(scripts/queue-get.sh:*)",
+      "Bash(./scripts/queue-get.sh:*)"
+    ],
+    "ask": [
+      "Bash(scripts/queue-admin.sh:*)",
+      "Bash(./scripts/queue-admin.sh:*)"
+    ]
+  }
+}

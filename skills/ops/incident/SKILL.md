@@ -44,7 +44,7 @@ stops.
 
 4. **Source code last, and only where the trace pointed.** Read the handler
    that threw. Check whether the error is typed recoverable or terminal
-   (`standards/error-handling.md`), because that decides whether the retry
+   (`standards/01-error-handling.md`), because that decides whether the retry
    behaviour you are seeing is correct.
 
 5. **Correlate with what changed.** A deploy, a migration, a config change or a
