@@ -33,30 +33,24 @@ of the argument.
 
 ```mermaid
 flowchart TD
-    S["Symptom<br/><i>'signing is stuck in prod'</i>"] --> K
+    S["symptom: signing is stuck in prod"] --> K["skills/ops/incident"]
+    K --> R
 
-    K["skills/ops/incident"] --> R
-
-    subgraph R["Read path — pre-approved in .claude/settings.json"]
+    subgraph R["read path - pre-approved, never asks"]
         direction LR
-        R1["queue-get.sh<br/><small>peek, never ack</small>"]
-        R2["logs-query.sh<br/><small>query only</small>"]
-        R3["psql-ro.sh<br/><small>read_only=on</small>"]
-        R4["git log<br/><small>what changed</small>"]
+        R1["queue-get.sh<br/>peek, never ack"]
+        R2["logs-query.sh<br/>query only"]
+        R3["psql-ro.sh<br/>read_only = on"]
+        R4["git log<br/>what changed"]
     end
 
-    R --> D["Diagnosis + evidence<br/>+ the command, printed"]
-    D --> RP["reports/ — committed"]
-    D --> H{"Human reads it<br/>and decides"}
+    R --> D["diagnosis + evidence<br/>and the command, printed not run"]
+    D --> RP["reports/ - committed"]
+    D --> H{"a human decides"}
 
-    H -->|"approves this<br/>specific action"| M["queue-admin.sh<br/><b>ask[] — stops every time</b>"]
-    H -->|"no"| X["Nothing happens"]
-    M --> P[("Production")]
-
-    style R fill:transparent,stroke-dasharray: 4 4
-    style H stroke-width:2px
-    style M stroke-width:2px
-    style P stroke-width:2px
+    H -->|"approves this one action"| M["queue-admin.sh<br/>ask - stops every single time"]
+    H -->|"no"| X["nothing happens"]
+    M --> P[("production")]
 ```
 
 The agent never reaches the bottom row on its own. Everything above the human
