@@ -29,6 +29,43 @@ letter queue, three log streams and a commit history. That whole hour is
 read-only work. An agent that only reads gives you most of the value with none
 of the argument.
 
+## How a request actually flows
+
+```mermaid
+flowchart TD
+    S["Symptom<br/><i>'signing is stuck in prod'</i>"] --> K
+
+    K["skills/ops/incident"] --> R
+
+    subgraph R["Read path — pre-approved in .claude/settings.json"]
+        direction LR
+        R1["queue-get.sh<br/><small>peek, never ack</small>"]
+        R2["logs-query.sh<br/><small>query only</small>"]
+        R3["psql-ro.sh<br/><small>read_only=on</small>"]
+        R4["git log<br/><small>what changed</small>"]
+    end
+
+    R --> D["Diagnosis + evidence<br/>+ the command, printed"]
+    D --> RP["reports/ — committed"]
+    D --> H{"Human reads it<br/>and decides"}
+
+    H -->|"approves this<br/>specific action"| M["queue-admin.sh<br/><b>ask[] — stops every time</b>"]
+    H -->|"no"| X["Nothing happens"]
+    M --> P[("Production")]
+
+    style R fill:transparent,stroke-dasharray: 4 4
+    style H stroke-width:2px
+    style M stroke-width:2px
+    style P stroke-width:2px
+```
+
+The agent never reaches the bottom row on its own. Everything above the human
+gate is reachable without asking, which is what makes it fast; everything below
+it stops, every single time, which is what makes it defensible.
+
+See [`reports/EXAMPLE-2026-08-31-1042-incident-prod.md`](reports/EXAMPLE-2026-08-31-1042-incident-prod.md)
+for what comes out the other end.
+
 ## Read-only is enforced, not requested
 
 This is the part that gets skipped, and the only part that holds up when
